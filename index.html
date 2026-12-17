@@ -212,7 +212,10 @@ details.fold .list{margin-top:6px}
 .qadd-row input{border:0;background:var(--bg);padding:12px 14px;border-radius:14px;flex:1;min-width:0}
 .qadd-row .btn{min-height:46px;padding:10px 18px}
 .qadd-opts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.qadd-opts select{width:auto;max-width:60%;padding:6px 12px;border-radius:99px;font-size:14px!important;min-height:34px}
+.qadd-opts .qtag{width:auto;flex:1;min-width:150px;max-width:260px;padding:6px 12px;border-radius:99px;font-size:14px!important;min-height:34px;background:var(--bg)}
+.qadd-opts .note{flex-basis:100%}
+.qadd-opts .note:empty{display:none}
+.tproj{font-weight:600;color:var(--c)}
 .qadd-opts .note{font-size:12.5px}
 #qUrgent[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
 .pchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:2px 16px}
@@ -494,7 +497,8 @@ textarea.out{min-height:240px;background:var(--card);font-size:15px}
       <div class="qadd-row"><input type="text" id="qText" placeholder="เพิ่มงาน… เช่น ส่งสไลด์ให้พี่นัท พรุ่งนี้ 14.00" aria-label="เพิ่มงาน" enterkeyhint="done">
         <button class="btn pri sm" id="qGo" type="submit">เพิ่ม</button></div>
       <div class="qadd-opts"><button type="button" class="chip mini" id="qUrgent" aria-pressed="false">ด่วน</button>
-        <select id="qProj" aria-label="โครงการ"></select><span class="note" id="qHint"></span></div>
+        <input type="text" id="qProj" class="qtag" list="projList" placeholder="# โครงการ (ไม่ใส่ก็ได้)" aria-label="โครงการ (พิมพ์ชื่อใหม่ได้)" autocomplete="off">
+        <datalist id="projList"></datalist><span class="note" id="qHint"></span></div>
     </form>
     <div class="pchips" id="pChips" role="group" aria-label="โครงการ"></div>
     <div class="statline" id="statLine"></div>
@@ -677,6 +681,28 @@ const projOf = (id) => S.projects.find((p) => p.id === id);
 // "" = every task (the main screen); otherwise one project.
 const tasksOf = (pid) => S.tasks.filter((t) => pid ? t.projectId === pid : projOf(t.projectId) && !projOf(t.projectId).archived);
 const INBOX = "งานทั่วไป";
+const normName = (x) => String(x || "").toLowerCase().replace(/^#/, "").replace(/[\s_-]+/g, "");
+/** "spark", "#SPARK", "Sustainability SPARK" → that project. Partial names count when 3+ letters. */
+function findProjectLoose(name) {
+  const n = normName(name); if (!n) return null;
+  const ps = S.projects.filter((p) => !p.archived);
+  return ps.find((p) => normName(p.name) === n) || (n.length >= 3 ? ps.find((p) => normName(p.name).includes(n)) : null) || null;
+}
+/** Project id for a typed tag; makes a new project when the name is new. */
+function projectFor(name) {
+  const clean = String(name || "").trim().replace(/^#/, "").replace(/_/g, " ").slice(0, 80);
+  if (!clean) return { id: inboxId(), created: null };
+  const ex = findProjectLoose(clean);
+  if (ex) return { id: ex.id, created: null };
+  const np = { id: uid(), name: clean, desc: "", color: COLORS[S.projects.length % COLORS.length] };
+  S.projects.push(np);
+  return { id: np.id, created: np };
+}
+/** "#FDA2026" in the text → the tag; the text without it. */
+function hashTag(text) {
+  const m = String(text).match(/(?:^|\s)#([^\s#]{1,40})/);
+  return { tag: m ? m[1] : "", text: m ? String(text).replace(m[0], " ").replace(/\s{2,}/g, " ").trim() : String(text) };
+}
 function inboxId() {
   let p = S.projects.find((x) => x.name === INBOX);
   if (!p) { p = { id: uid(), name: INBOX, desc: "งานที่ไม่ได้อยู่ในโครงการไหน", color: "#7d8a96" }; S.projects.push(p); }
@@ -719,7 +745,7 @@ function taskCard(t, sel) {
     <button class="pick" data-done="${t.id}" aria-label="${t.status === "done" ? "ยังไม่เสร็จ" : "ติ๊กว่าเสร็จแล้ว"}" aria-pressed="${t.status === "done"}"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span></button>
     <button class="tbody" data-edit="${t.id}">
       <div class="tt">${esc(t.title)}</div>
-      <div class="tmeta"><span class="tag ${t.status}">${ST[t.status]}</span>${t.owner ? `<span>${esc(t.owner)}</span>` : ""}${dueBadge(t)}${!curP && projOf(t.projectId) && projOf(t.projectId).name !== INBOX ? `<span class="tproj" style="--c:${esc(projOf(t.projectId).color || COLORS[0])}"><i></i>${esc(projOf(t.projectId).name)}</span>` : ""}</div>
+      <div class="tmeta"><span class="tag ${t.status}">${ST[t.status]}</span>${t.owner ? `<span>${esc(t.owner)}</span>` : ""}${dueBadge(t)}${!curP && projOf(t.projectId) && projOf(t.projectId).name !== INBOX ? `<span class="tproj" style="--c:${esc(projOf(t.projectId).color || COLORS[0])}">#${esc(projOf(t.projectId).name)}</span>` : ""}</div>
       ${last ? `<div class="tlast">${esc(last)}</div>` : ""}
     </button></div>`;
 }
@@ -861,25 +887,34 @@ function renderChips() {
   $("pChips").innerHTML = `<button data-pc="" aria-pressed="${!curP}">ทั้งหมด <b class="num">${cnt("")}</b></button>` +
     ps.map((p) => `<button data-pc="${p.id}" aria-pressed="${curP === p.id}" style="--c:${esc(p.color || COLORS[0])}"><i></i>${esc(p.name)} <b class="num">${cnt(p.id)}</b></button>`).join("") +
     (curP ? `<button class="pedit" data-pedit="${curP}">แก้โครงการ</button>` : "") + `<button class="pedit" data-padd>+ โครงการ</button>`;
-  const sel = $("qProj"), cur = curP || sel.value;
-  sel.innerHTML = `<option value="">${INBOX}</option>` + ps.filter((p) => p.name !== INBOX).map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
-  sel.value = ps.some((p) => p.id === cur && p.name !== INBOX) ? cur : "";
+  $("projList").innerHTML = ps.filter((p) => p.name !== INBOX).map((p) => `<option value="${esc(p.name)}">`).join("");
+  const q = $("qProj");
+  if (document.activeElement !== q && q.dataset.for !== curP) { q.value = curP && projOf(curP).name !== INBOX ? projOf(curP).name : ""; q.dataset.for = curP; }
 }
 /** Quick add: one line → a task. Reads the date, time and person from the text (same rules as Putter Help's basic mode). */
 function quickAdd() {
   const raw = $("qText").value.trim();
   if (!raw) { $("qText").focus(); return; }
-  const when = parseWhen(raw), who = personIn(raw);
-  const named = S.projects.find((p) => p.name !== INBOX && raw.toLowerCase().includes(p.name.toLowerCase()));
-  const projectId = $("qProj").value || named?.id || inboxId();
-  const title = cleanTitle(raw).slice(0, 200) || raw;
+  const ht = hashTag(raw);
+  const when = parseWhen(ht.text), who = personIn(ht.text);
+  const named = S.projects.find((p) => p.name !== INBOX && ht.text.toLowerCase().includes(p.name.toLowerCase()));
+  const typed = $("qProj").value.trim();
+  const pr = ht.tag ? projectFor(ht.tag) : typed ? projectFor(typed) : { id: named?.id || inboxId(), created: null };
+  const projectId = pr.id;
+  const title = cleanTitle(ht.text).slice(0, 200) || ht.text;
   const urgent = $("qUrgent").getAttribute("aria-pressed") === "true" || /ด่วน/.test(raw);
   const t = newTask({ projectId, title, status: urgent ? "urgent" : "follow", owner: who?.full || "", due: when.due || "", time: when.time || "" });
   save();
   $("qText").value = ""; $("qUrgent").setAttribute("aria-pressed", "false"); $("qHint").textContent = "";
+  $("qProj").dataset.for = "-"; $("qProj").blur();
   if (curP && curP !== projectId) curP = "";
   filter = "open"; render();
-  toast(`เพิ่มแล้ว: ${t.title}${t.due ? " · " + dueText(t) : ""}`, () => { S.tasks = S.tasks.filter((x) => x.id !== t.id); save(); render(); });
+  const pn = projOf(projectId).name;
+  toast(`เพิ่มแล้ว: ${t.title}${pn !== INBOX ? " · #" + pn : ""}${pr.created ? " (โครงการใหม่)" : ""}`, () => {
+    S.tasks = S.tasks.filter((x) => x.id !== t.id);
+    if (pr.created && !S.tasks.some((x) => x.projectId === pr.created.id)) S.projects = S.projects.filter((p) => p.id !== pr.created.id);
+    save(); render();
+  });
 }
 function renderActbar() {
   if (view !== "project") return;
@@ -937,7 +972,7 @@ function editTask(id, pid) {
     <div><label class="lab" for="tDetail">รายละเอียด / เหตุผล</label><textarea id="tDetail" rows="3" placeholder="เช่น ทีมจะส่งผลิตวันอาทิตย์ เพื่อติดตั้งวันจันทร์">${esc(t.detail)}</textarea></div>
     <div><label class="lab" for="tUpd">อัปเดตล่าสุด (บันทึกเป็นประวัติ ใช้บอกว่าเปลี่ยนจากเดิมอย่างไร)</label><input type="text" id="tUpd" placeholder="เช่น พี่นัทขอแก้สีโลโก้ จะส่งใหม่วันศุกร์"></div>
     ${t.updates?.length ? `<div><span class="lab">ประวัติ</span><div class="hist">${t.updates.slice().reverse().map((u) => `<div><time>${esc(thDate(u.at.slice(0, 10)))}</time>${esc(u.text)}</div>`).join("")}</div></div>` : ""}
-    ${S.projects.length > 1 ? `<div><label class="lab" for="tProj">โครงการ</label><select id="tProj">${projOpts}</select></div>` : ""}
+    <div><label class="lab" for="tProj">โครงการ (พิมพ์ชื่อใหม่ได้ ไม่ใส่ = ${INBOX})</label><input type="text" id="tProj" list="projList" autocomplete="off" value="${esc(projOf(t.projectId) && projOf(t.projectId).name !== INBOX ? projOf(t.projectId).name : "")}" placeholder="เช่น FDA 2026"></div>
     <p class="err" id="tErr" hidden></p>
     <div class="row"><button class="btn pri" id="tSave">บันทึก</button>${id ? `<button class="btn danger sm" id="tDel">ลบ</button>` : ""}</div>`);
   let status = t.status;
@@ -949,7 +984,7 @@ function editTask(id, pid) {
   $("tSave").onclick = () => {
     const title = $("tTitle").value.trim();
     if (!title) { $("tErr").textContent = "ใส่ชื่องานก่อน"; $("tErr").hidden = false; return; }
-    const nu = { title, status, owner: $("tOwner").value.trim(), due: $("tDue").value, time: $("tTime").value, detail: $("tDetail").value.trim(), milestone: $("tMs").checked, projectId: $("tProj")?.value || t.projectId };
+    const nu = { title, status, owner: $("tOwner").value.trim(), due: $("tDue").value, time: $("tTime").value, detail: $("tDetail").value.trim(), milestone: $("tMs").checked, projectId: projectFor($("tProj").value).id };
     const upd = $("tUpd").value.trim();
     if (id) patchTask(t, nu, upd); else newTask(nu, upd);
     save(); closeSheet(); toast(id ? "บันทึกแล้ว" : "เพิ่มงานแล้ว");
@@ -1728,10 +1763,11 @@ function localHelp(text) {
   if (status && hits.length === 1) return { reply: `อัปเดตแล้วครับ`, actions: [{ ...blank, type: "update", id: hits[0].id, status }] };
   if (status && hits.length > 1) return { reply: `เจอหลายงานที่ตรงกันครับ บอกชื่องานให้ชัดขึ้นหน่อย\n` + hits.slice(0, 5).map((t) => "• " + t.title).join("\n"), actions: [] };
   const who = personIn(text), when = parseWhen(text);
-  const title = cleanTitle(text.replace(/^\s*(เพิ่มงาน|จดไว้|จด|งาน)\s*[:：]?\s*/, "")).slice(0, 200);
+  const ht = hashTag(text);
+  const title = cleanTitle(ht.text.replace(/^\s*(เพิ่มงาน|จดไว้|จด|งาน)\s*[:：]?\s*/, "")).slice(0, 200);
   if (title.length < 3) return { reply: "ยังไม่เข้าใจครับ ลองพิมพ์ชื่องาน หรือถามว่า \"มีอะไรค้างบ้าง\"", actions: [] };
   const draft = { title, status: /ด่วน/.test(text) ? "urgent" : /แจ้ง(ให้)?ทราบ|เสนอ|มติ/.test(text) ? "info" : "follow", owner: who?.full || "", due: when.due || "", time: when.time || "" };
-  const p = pid || inboxId();
+  const p = ht.tag ? projectFor(ht.tag).id : pid || inboxId();
   if (!p) {
     const guess = guessProjectName(title);
     pendingAdd = { ...draft, guess: guess && !findProject(guess) ? guess : "" };
@@ -1756,10 +1792,15 @@ $("pChips").onclick = (e) => {
 };
 $("qadd").onsubmit = (e) => { e.preventDefault(); quickAdd(); };
 $("qUrgent").onclick = () => { const b = $("qUrgent"); b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); };
-$("qText").oninput = () => {
-  const v = $("qText").value, w = parseWhen(v), who = personIn(v);
-  $("qHint").textContent = [w.due && thDate(w.due), w.time && thTime(w.time), who?.full].filter(Boolean).join(" · ");
-};
+function qHint() {
+  const ht = hashTag($("qText").value), w = parseWhen(ht.text), who = personIn(ht.text);
+  const tag = ht.tag || $("qProj").value.trim();
+  const ex = tag ? findProjectLoose(tag) : null;
+  const proj = tag ? (ex ? "#" + ex.name : `#${tag.replace(/^#/, "")} (โครงการใหม่)`) : "";
+  $("qHint").textContent = [w.due && thDate(w.due), w.time && thTime(w.time), who?.full, proj].filter(Boolean).join(" · ");
+}
+$("qText").oninput = qHint;
+$("qProj").oninput = qHint;
 $("pMode").onclick = (e) => { const b = e.target.closest("[data-m]"); if (b) { pmode = b.dataset.m; store.set("pd-pmode", pmode); renderProject(); } };
 $("tlEvents").checked = tlEvents;
 $("tlEvents").onchange = () => { tlEvents = $("tlEvents").checked; store.set("pd-tlev", tlEvents); renderProject(); };
