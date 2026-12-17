@@ -205,6 +205,34 @@ details.fold .list{margin-top:6px}
 .ms-lab.late span{color:var(--red-ink);font-weight:600}
 
 
+/* quick add + project chips: the main screen is one task list */
+.qadd{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px;margin-bottom:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.qadd:focus-within{border-color:var(--brand)}
+.qadd-row{display:flex;gap:8px;align-items:center}
+.qadd-row input{border:0;background:var(--bg);padding:12px 14px;border-radius:14px;flex:1;min-width:0}
+.qadd-row .btn{min-height:46px;padding:10px 18px}
+.qadd-opts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qadd-opts select{width:auto;max-width:60%;padding:6px 12px;border-radius:99px;font-size:14px!important;min-height:34px}
+.qadd-opts .note{font-size:12.5px}
+#qUrgent[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.pchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:2px 16px}
+.pchips::-webkit-scrollbar{display:none}
+.pchips button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13.5px;font-weight:600;color:var(--muted)}
+.pchips button i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--muted))}
+.pchips button b{font-family:var(--f-display);color:var(--ink)}
+.pchips button[aria-pressed="true"]{background:var(--night);border-color:var(--night);color:#fff}
+.pchips button[aria-pressed="true"] b{color:#fff}
+.pchips .pedit{color:var(--muted);border-style:dashed}
+.statline{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);margin:0 2px 12px}
+.statline b{font-family:var(--f-display);color:var(--ink)}
+.statline .hot b{color:var(--red-ink)}
+.tproj{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:4px}
+.tproj i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+
+.viewbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.viewbar .filters{margin:0;padding:2px 0;flex:1;min-width:0}
+.seg.pmode{flex:none;margin:0;padding:3px;border-radius:99px;gap:2px}
+.seg.pmode button{padding:6px 12px;border-radius:99px;font-size:13px}
 /* action bar above nav */
 .actbar{position:fixed;left:0;right:0;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:29;pointer-events:none;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
 .actbar-in{max-width:640px;margin:0 auto;pointer-events:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px;box-shadow:0 10px 30px rgba(15,34,48,.16)}
@@ -268,6 +296,7 @@ input[type=date],input[type=time]{min-height:50px}
 .chip:active{transform:scale(.95)}
 .chip[aria-pressed="true"]{background:var(--night);border-color:var(--night);color:#fff}
 .chip.mini{min-height:32px;padding:4px 11px;font-size:13px;font-weight:500}
+.qadd .chip.mini{font-weight:700}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
 .seg button{padding:10px 8px;border-radius:12px;font-family:var(--f-display);font-weight:700;font-size:15px;color:var(--muted);line-height:1.25}
 .seg button small{display:block;font-family:var(--f-body);font-weight:400;font-size:12px;opacity:.8}
@@ -421,7 +450,6 @@ textarea.out{min-height:240px;background:var(--card);font-size:15px}
   #v-project:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 360px;column-gap:28px;align-items:start}
   #v-project>*{grid-column:1}
   #v-project>.pside{grid-column:2;grid-row:1/span 40;position:sticky;top:24px;display:flex;flex-direction:column;gap:14px}
-  .pmode{max-width:360px}
   .actbar{position:static;padding:0;pointer-events:auto}
   .actbar-in{box-shadow:var(--shadow);padding:14px}
   .actbar .row{flex-wrap:wrap}
@@ -456,30 +484,24 @@ textarea.out{min-height:240px;background:var(--card);font-size:15px}
 
 <div class="wrap">
   <!-- HOME: projects -->
-  <section id="v-home">
-    <header class="top">
-      <div><div class="eyebrow"><span id="todayLabel"></span><span class="pill" id="aiPill">ร่างมาตรฐาน</span></div><h1>Putter Daily</h1></div>
-      <div class="row" style="flex-wrap:nowrap;gap:8px"><button class="icon-btn" id="openSettings" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-      <button class="icon-btn" id="addProject" aria-label="เพิ่มโครงการ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
-    </header>
-    <div class="hero" id="hero"></div>
-    <div class="sec-h"><h2>โครงการ</h2><span class="note">แตะเพื่อเลือกงานที่จะสรุป</span></div>
-    <div class="list" id="projectList"></div>
-    <div id="dueWrap">
-      <div class="sec-h"><h2>ใกล้ถึงกำหนด</h2><span class="note">7 วันข้างหน้า</span></div>
-      <div class="list" id="dueList"></div>
-    </div>
-  </section>
-
   <!-- PROJECT -->
   <section id="v-project" hidden>
-    <button class="back" id="backHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>โครงการทั้งหมด</button>
     <header class="top">
-      <div><div class="eyebrow" id="pDesc"></div><h1 id="pName"></h1></div>
-      <button class="icon-btn" id="editProject" aria-label="แก้ไขโครงการ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
+      <div><div class="eyebrow"><span id="todayLabel"></span><span class="pill" id="aiPill">ร่างมาตรฐาน</span></div><h1 id="pName">Putter Daily</h1></div>
+      <div class="row" style="flex-wrap:nowrap;gap:8px"><button class="icon-btn" id="openSettings" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     </header>
-    <div class="seg pmode" id="pMode" role="group" aria-label="มุมมอง"><button data-m="list">รายการ</button><button data-m="timeline">Timeline</button></div>
+    <form class="qadd" id="qadd" autocomplete="off">
+      <div class="qadd-row"><input type="text" id="qText" placeholder="เพิ่มงาน… เช่น ส่งสไลด์ให้พี่นัท พรุ่งนี้ 14.00" aria-label="เพิ่มงาน" enterkeyhint="done">
+        <button class="btn pri sm" id="qGo" type="submit">เพิ่ม</button></div>
+      <div class="qadd-opts"><button type="button" class="chip mini" id="qUrgent" aria-pressed="false">ด่วน</button>
+        <select id="qProj" aria-label="โครงการ"></select><span class="note" id="qHint"></span></div>
+    </form>
+    <div class="pchips" id="pChips" role="group" aria-label="โครงการ"></div>
+    <div class="statline" id="statLine"></div>
+    <div class="viewbar">
     <div class="filters" id="filters" role="group" aria-label="กรองตามสถานะ"></div>
+    <div class="seg pmode" id="pMode" role="group" aria-label="มุมมอง"><button data-m="list">รายการ</button><button data-m="timeline">Timeline</button></div>
+    </div>
     <div class="tl-opts" id="tlOpts" hidden><span class="note" id="tlNote"></span><label class="check" style="min-height:32px;font-size:13.5px"><input type="checkbox" id="tlEvents"> แสดงความเคลื่อนไหว</label></div>
     <div class="list" id="taskList"></div>
     <details class="fold" id="doneFold" hidden><summary id="doneSum"></summary><div class="list" id="doneList"></div></details>
@@ -539,7 +561,7 @@ textarea.out{min-height:240px;background:var(--card);font-size:15px}
 
 <nav class="nav" aria-label="เมนูหลัก">
   <div class="nav-in">
-    <button class="nav-btn" id="navHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="7" height="7" rx="2"/><rect x="13.5" y="4" width="7" height="7" rx="2"/><rect x="3.5" y="14" width="7" height="7" rx="2"/><rect x="13.5" y="14" width="7" height="7" rx="2"/></svg>โครงการ</button>
+    <button class="nav-btn" id="navHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>งาน</button>
     <button class="fab" id="fab" aria-label="เพิ่มงาน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>งาน</button>
     <button class="nav-btn help" id="navHelp" aria-label="Putter Help"><span class="nav-reactor" id="navReactor"></span>Putter Help</button>
   </div>
@@ -652,7 +674,14 @@ let view = "home", curP = null, filter = "open";
 const selected = new Map(); // projectId -> Set(taskId)
 const selOf = (pid) => { if (!selected.has(pid)) selected.set(pid, new Set()); return selected.get(pid); };
 const projOf = (id) => S.projects.find((p) => p.id === id);
-const tasksOf = (pid) => S.tasks.filter((t) => t.projectId === pid);
+// "" = every task (the main screen); otherwise one project.
+const tasksOf = (pid) => S.tasks.filter((t) => pid ? t.projectId === pid : projOf(t.projectId) && !projOf(t.projectId).archived);
+const INBOX = "งานทั่วไป";
+function inboxId() {
+  let p = S.projects.find((x) => x.name === INBOX);
+  if (!p) { p = { id: uid(), name: INBOX, desc: "งานที่ไม่ได้อยู่ในโครงการไหน", color: "#7d8a96" }; S.projects.push(p); }
+  return p.id;
+}
 const isOpen = (t) => t.status !== "done";
 // What to do first, as in Dusit Daily: urgent or overdue → has a date (soonest first) → follow up → for information → done.
 const rankOf = (t) => t.status === "done" ? 9 : t.status === "info" ? 3 : t.status === "urgent" || (t.due && daysFrom(t.due) < 0) ? 0 : t.due ? 1 : 2;
@@ -670,8 +699,10 @@ function applyTheme() {
 
 /* ---------- views ---------- */
 function show(v) {
+  if (v === "home") { v = "project"; curP = ""; }
+  if (v === "project" && curP && !projOf(curP)) curP = "";
   view = v;
-  for (const id of ["home", "project", "settings"]) $("v-" + id).hidden = id !== v;
+  for (const id of ["project", "settings"]) $("v-" + id).hidden = id !== v;
   $("navHome").classList.toggle("on", v !== "settings");
   $("navHelp").classList.remove("on");
   $("actbar").hidden = v !== "project";
@@ -679,37 +710,8 @@ function show(v) {
   window.scrollTo(0, 0);
 }
 function render() {
-  if (view === "home") renderHome();
   if (view === "project") renderProject();
   if (view === "settings") renderSettings();
-}
-function renderHome() {
-  $("todayLabel").textContent = thDate(today(), { long: true, year: true });
-  const open = S.tasks.filter(isOpen);
-  const late = open.filter((t) => t.due && daysFrom(t.due) < 0 && t.status !== "info").length;
-  const urg = open.filter((t) => t.status === "urgent").length, fol = open.filter((t) => t.status === "follow").length;
-  const todayN = open.filter((t) => t.due === today()).length;
-  const headline = urg ? `มี ${urg} เรื่องด่วน ทำก่อน` : late ? `เลยกำหนด ${late} เรื่อง` : open.length ? `รอทำ ${urg + fol} งาน` : "ไม่มีงานค้าง";
-  $("hero").innerHTML = `<div class="k">ภาพรวมทุกโครงการ</div><div class="big">${esc(headline)}</div>
-    <div class="stats"><span class="st${late ? " hot" : ""}"><b class="num">${late}</b>เลยกำหนด</span><span class="st"><b class="num">${todayN}</b>ครบวันนี้</span>
-    <span class="st${urg ? " hot" : ""}"><b class="num">${urg}</b>ด่วน</span><span class="st"><b class="num">${fol}</b>ติดตาม</span></div>`;
-  const ps = S.projects.filter((p) => !p.archived);
-  $("projectList").innerHTML = ps.length ? ps.map((p) => {
-    const ts = tasksOf(p.id).filter(isOpen);
-    const c = (s) => ts.filter((t) => t.status === s).length;
-    const nx = sortTasks(ts.filter((t) => t.due && t.status !== "info")).sort((a, b) => a.due.localeCompare(b.due))[0];
-    const counts = ["urgent", "follow", "info"].filter((s) => c(s)).map((s) => `<span class="tag ${s}">${ST[s]} ${c(s)}</span>`).join("");
-    return `<button class="pcard" data-p="${p.id}" style="--acc:${esc(p.color || COLORS[0])}">
-      <h3><i></i>${esc(p.name)}</h3><p>${esc(p.desc || "")}${p.desc ? " · " : ""}เปิดอยู่ ${ts.length} งาน</p>
-      <div class="counts">${counts || '<span class="tag">ไม่มีงานค้าง</span>'}</div>
-      ${nx ? `<div class="next">ถัดไป: <b>${esc(nx.title)}</b> · ${dueBadge(nx)}</div>` : ""}</button>`;
-  }).join("") : `<div class="empty">ยังไม่มีโครงการ กด + มุมขวาบนเพื่อเพิ่ม</div>`;
-  const soon = sortTasks(S.tasks.filter((t) => isOpen(t) && t.status !== "info" && t.due && daysFrom(t.due) <= 7 && projOf(t.projectId) && !projOf(t.projectId).archived))
-    .sort((a, b) => a.due.localeCompare(b.due) || (a.time || "").localeCompare(b.time || ""));
-  $("dueWrap").hidden = !soon.length;
-  $("dueList").innerHTML = soon.slice(0, 8).map((t) => `<button class="duecard" data-t="${t.id}">
-    <span class="t">${esc(t.title)}</span><span class="s">${esc(projOf(t.projectId).name)} · <span class="tag ${t.status}">${ST[t.status]}</span> ${esc(t.owner || "")}</span>
-    <span class="d">${dueBadge(t)}</span></button>`).join("");
 }
 function taskCard(t, sel) {
   const last = t.updates?.length ? t.updates[t.updates.length - 1].text : t.detail;
@@ -717,7 +719,7 @@ function taskCard(t, sel) {
     <button class="pick" data-done="${t.id}" aria-label="${t.status === "done" ? "ยังไม่เสร็จ" : "ติ๊กว่าเสร็จแล้ว"}" aria-pressed="${t.status === "done"}"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span></button>
     <button class="tbody" data-edit="${t.id}">
       <div class="tt">${esc(t.title)}</div>
-      <div class="tmeta"><span class="tag ${t.status}">${ST[t.status]}</span>${t.owner ? `<span>${esc(t.owner)}</span>` : ""}${dueBadge(t)}</div>
+      <div class="tmeta"><span class="tag ${t.status}">${ST[t.status]}</span>${t.owner ? `<span>${esc(t.owner)}</span>` : ""}${dueBadge(t)}${!curP && projOf(t.projectId) && projOf(t.projectId).name !== INBOX ? `<span class="tproj" style="--c:${esc(projOf(t.projectId).color || COLORS[0])}"><i></i>${esc(projOf(t.projectId).name)}</span>` : ""}</div>
       ${last ? `<div class="tlast">${esc(last)}</div>` : ""}
     </button></div>`;
 }
@@ -810,11 +812,13 @@ function tlCard(t, sel) {
       <div class="tmeta"><span class="tag ${t.status}">${ST[t.status]}</span>${t.time ? `<span class="due">${esc(thTime(t.time))}</span>` : ""}${t.owner ? `<span>${esc(t.owner)}</span>` : ""}</div></button></div>`;
 }
 function renderProject() {
-  const p = projOf(curP);
-  if (!p) return show("home");
-  $("pName").textContent = p.name;
-  $("pDesc").textContent = p.desc || "โครงการ";
-  const all = tasksOf(p.id), sel = selOf(p.id);
+  const p = curP ? projOf(curP) : null;
+  if (curP && !p) curP = "";
+  const pid = p ? p.id : "";
+  $("todayLabel").textContent = thDate(today(), { long: true, year: true });
+  $("pName").textContent = p ? p.name : "Putter Daily";
+  renderChips();
+  const all = tasksOf(pid), sel = selOf(pid);
   for (const id of [...sel]) if (id !== "__none__" && !all.some((t) => t.id === id)) sel.delete(id);
   const open = all.filter(isOpen);
   const fs = [["open", "รอทำ", open.length], ["done", "เสร็จแล้ว", all.length - open.length]];
@@ -825,7 +829,7 @@ function renderProject() {
   document.querySelectorAll("#pMode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === pmode)));
   $("tlOpts").hidden = !tl;
   $("taskList").className = tl ? "" : "list";
-  $("taskList").innerHTML = !all.length ? `<div class="empty">ยังไม่มีงานในโครงการนี้<br>กดปุ่ม "+ งาน" ด้านล่าง หรือวางโน้ตประชุมไว้ด้านล่างแล้วกดสรุปงานได้เลย</div>`
+  $("taskList").innerHTML = !all.length ? `<div class="empty">ยังไม่มีงาน${p ? "ในโครงการนี้" : ""}<br>พิมพ์ในช่อง "เพิ่มงาน" ด้านบนได้เลย</div>`
     : tl ? timelineHTML(filter === "open" ? all : shown, sel)
     : shown.length ? shown.map((t) => taskCard(t, sel)).join("") : `<div class="empty">${filter === "open" ? "ไม่มีงานค้าง เยี่ยมครับ" : "ยังไม่มีงานที่เสร็จ"}</div>`;
   const ms = $("msScroll"); if (ms) ms.scrollLeft = Math.max(0, +ms.dataset.today - ms.clientWidth / 3);
@@ -833,10 +837,13 @@ function renderProject() {
   $("doneFold").hidden = true;
   $("doneSum").textContent = `เสร็จแล้ว ${done.length} งาน`;
   $("doneList").innerHTML = done.map((t) => taskCard(t, sel)).join("");
-  const n = S.notes[p.id] || "";
+  const n = S.notes[pid] || "";
   if (document.activeElement !== $("notes")) $("notes").value = n;
   $("notesCount").textContent = n ? `${n.length.toLocaleString()} ตัวอักษร` : "";
-  $("useNotes").checked = useNotesFor(p.id);
+  $("useNotes").checked = useNotesFor(pid);
+  const late = open.filter((t) => t.status !== "info" && t.due && daysFrom(t.due) < 0).length;
+  const urg = open.filter((t) => t.status === "urgent").length, todayN = open.filter((t) => t.due === today()).length;
+  $("statLine").innerHTML = open.length ? `<span${urg ? ' class="hot"' : ""}>ด่วน <b class="num">${urg}</b></span><span${late ? ' class="hot"' : ""}>เลยกำหนด <b class="num">${late}</b></span><span>ครบวันนี้ <b class="num">${todayN}</b></span>` : "";
   renderActbar();
 }
 const useNotesFor = (pid) => !!(S.notes[pid] || "").trim() && S.useNotes[pid] !== false;
@@ -846,6 +853,33 @@ function chosen(pid) {
   for (const id of [...sel]) if (id !== "__none__" && !all.some((t) => t.id === id)) sel.delete(id);
   const notes = useNotesFor(pid) ? S.notes[pid] : "";
   return { tasks, notes, picked: sel.size > 0 };
+}
+/** Project filter chips: ทั้งหมด · each project · + โครงการ (and ✎ for the one picked). */
+function renderChips() {
+  const ps = S.projects.filter((p) => !p.archived);
+  const cnt = (pid) => tasksOf(pid).filter(isOpen).length;
+  $("pChips").innerHTML = `<button data-pc="" aria-pressed="${!curP}">ทั้งหมด <b class="num">${cnt("")}</b></button>` +
+    ps.map((p) => `<button data-pc="${p.id}" aria-pressed="${curP === p.id}" style="--c:${esc(p.color || COLORS[0])}"><i></i>${esc(p.name)} <b class="num">${cnt(p.id)}</b></button>`).join("") +
+    (curP ? `<button class="pedit" data-pedit="${curP}">แก้โครงการ</button>` : "") + `<button class="pedit" data-padd>+ โครงการ</button>`;
+  const sel = $("qProj"), cur = curP || sel.value;
+  sel.innerHTML = `<option value="">${INBOX}</option>` + ps.filter((p) => p.name !== INBOX).map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+  sel.value = ps.some((p) => p.id === cur && p.name !== INBOX) ? cur : "";
+}
+/** Quick add: one line → a task. Reads the date, time and person from the text (same rules as Putter Help's basic mode). */
+function quickAdd() {
+  const raw = $("qText").value.trim();
+  if (!raw) { $("qText").focus(); return; }
+  const when = parseWhen(raw), who = personIn(raw);
+  const named = S.projects.find((p) => p.name !== INBOX && raw.toLowerCase().includes(p.name.toLowerCase()));
+  const projectId = $("qProj").value || named?.id || inboxId();
+  const title = cleanTitle(raw).slice(0, 200) || raw;
+  const urgent = $("qUrgent").getAttribute("aria-pressed") === "true" || /ด่วน/.test(raw);
+  const t = newTask({ projectId, title, status: urgent ? "urgent" : "follow", owner: who?.full || "", due: when.due || "", time: when.time || "" });
+  save();
+  $("qText").value = ""; $("qUrgent").setAttribute("aria-pressed", "false"); $("qHint").textContent = "";
+  if (curP && curP !== projectId) curP = "";
+  filter = "open"; render();
+  toast(`เพิ่มแล้ว: ${t.title}${t.due ? " · " + dueText(t) : ""}`, () => { S.tasks = S.tasks.filter((x) => x.id !== t.id); save(); render(); });
 }
 function renderActbar() {
   if (view !== "project") return;
@@ -1017,7 +1051,7 @@ function buildSummary(p, tasks, audience) {
   const by = (s) => sortTasks(tasks.filter((t) => t.status === s));
   const num = (arr, f) => arr.map((t, i) => `${i + 1}. ${f(t)}`).join("\n");
   const sub = (t) => t.detail ? `\n   ${t.detail}` : "";
-  const out = [`สรุป ${p.name} · ${thDate(today())}`];
+  const out = [`สรุป${p.name ? " " + p.name : "งาน"} · ${thDate(today())}`];
   const late = tasks.filter((t) => isOpen(t) && t.status !== "info" && t.due && daysFrom(t.due) < 0);
   const hot = sortTasks(tasks.filter((t) => t.status === "urgent" || late.includes(t)));
   const fol = by("follow").filter((t) => !hot.includes(t));
@@ -1055,14 +1089,15 @@ function greetingOf(o) {
 }
 // Thai runs words together, but a space reads better before Latin words, and after a date ending in "."
 const ruang = (x) => (/^[A-Za-z0-9"(]/.test(x) ? "เรื่อง " : "เรื่อง") + x;
-const sp = (s) => s.replace(/([A-Za-z0-9.)\]])(ครับ|ได้ไหม|ภายใน)/g, "$1 $2");
+const sp = (s) => s.replace(/([A-Za-z0-9.)])(ครับ|ได้ไหม|ภายใน)/g, "$1 $2").replace(/\](ได้ไหม|ภายใน)/g, "] $1");
 function buildLine(p, tasks, o) {
+  const pn = p.name ? ruang(p.name) : "";
   const g = greetingOf(o);
   const reply = o.replyBy.trim() || "[เวลาที่ต้องการคำตอบ]";
   const reason = o.reason.trim() ? ` ${o.reason.trim().replace(/ครับ$/, "")}ครับ` : "";
   const titles = tasks.map((t) => t.title);
-  const topic = tasks.length === 1 ? titles[0] : tasks.length && tasks.length <= 3 ? titles.join(" และ ") : `${ruang(p.name)} [หัวข้อ]`;
-  const intro = o.recipient === "external" && o.firstContact ? ` ติดต่อ${ruang(p.name)}ครับ` : "";
+  const topic = tasks.length === 1 ? titles[0] : tasks.length && tasks.length <= 3 ? titles.join(" และ ") : `${pn || "เรื่อง"} [หัวข้อ]`;
+  const intro = o.recipient === "external" && o.firstContact ? ` ติดต่อ${pn}ครับ` : "";
   const ask = {
     progress: `ขออัปเดตความคืบหน้า${topic.startsWith("เรื่อง") ? topic : ruang(topic)}ครับ`,
     follow: `รบกวนช่วย${topic.replace(/^เรื่อง/, "ดูเรื่อง")} และแจ้งผมภายใน${reply}ได้ไหมครับ`,
@@ -1078,7 +1113,7 @@ function buildLine(p, tasks, o) {
     return sp(`${g}${intro} ${ask}${ctx}${reason}${extra}`.replace(/\s+/g, " ").trim());
   }
   const items = tasks.map((t, i) => `${i + 1}. ${t.title}${t.owner ? ` · ${t.owner}` : ""}${t.due ? ` · ภายใน ${dueText(t)}` : ""}${o.purpose === "progress" ? ` (${ST[t.status]})` : ""}`).join("\n");
-  const head = { progress: `ขออัปเดตความคืบหน้า${ruang(p.name)}ครับ`, follow: `ขอตามงาน${ruang(p.name)}ครับ`, confirm: `ขอคำยืนยัน${ruang(p.name)}ครับ`, consider: `ขอให้ช่วยพิจารณา${ruang(p.name)}ครับ`, reschedule: `${o.pending ? "ขอความเห็นเรื่องเปลี่ยนกำหนดการ" : "ขอแจ้งเปลี่ยนกำหนดการ"} ${p.name}ครับ` }[o.purpose];
+  const head = { progress: `ขออัปเดตความคืบหน้า${pn}ครับ`, follow: `ขอตามงาน${pn}ครับ`, confirm: `ขอคำยืนยัน${pn}ครับ`, consider: `ขอให้ช่วยพิจารณา${pn}ครับ`, reschedule: `${o.pending ? "ขอความเห็นเรื่องเปลี่ยนกำหนดการ" : "ขอแจ้งเปลี่ยนกำหนดการ"} ${p.name}ครับ` }[o.purpose];
   const tail = {
     progress: `ถ้ามีอะไรเพิ่มเติม แจ้งผมได้เลยครับ`,
     follow: `รบกวนแต่ละท่านช่วยแจ้งความคืบหน้าภายใน${reply}ครับ${reason}`,
@@ -1152,8 +1187,8 @@ function bindSource(onChange) {
 let lastAudience = store.get("pd-aud", "boss");
 function openSummary(audience) {
   if (audience) lastAudience = audience;
-  const p = projOf(curP); let { tasks, notes } = chosen(curP);
-  openSheet(`<h3>สรุปงาน</h3><p class="sub">${esc(p.name)}</p>
+  const p = projOf(curP) || { name: "" }; let { tasks, notes } = chosen(curP);
+  openSheet(`<h3>สรุปงาน</h3><p class="sub">${esc(p.name || "งานทั้งหมด")}</p>
     <div class="seg" id="audSeg"><button data-a="boss">สรุปให้หัวหน้า<small>ผลล่าสุดและเรื่องด่วนก่อน</small></button><button data-a="team">สรุปให้ทีม<small>งานของแต่ละคนก่อน</small></button></div>
     ${sourceList(tasks, notes)}
     ${outBox("sm")}`);
@@ -1195,7 +1230,7 @@ function openSummary(audience) {
 /* ---------- LINE sheet ---------- */
 let lineOpt = store.get("pd-line", { recipient: "senior", name: "", firstContact: false, purpose: "follow", format: "short", replyBy: "", reason: "", oldTime: "", newTime: "", pending: true, extra: "" });
 function openLine(preset) {
-  const p = projOf(curP); let { tasks, notes } = chosen(curP);
+  const p = projOf(curP) || { name: "" }; let { tasks, notes } = chosen(curP);
   const o = { ...lineOpt, replyBy: "", reason: "", oldTime: "", newTime: "", extra: "", ...(preset || {}) };
   // Defaults from the chosen tasks: the earliest due date, the reason and the owner of a single task
   const withDue = tasks.filter((t) => t.due && isOpen(t)).sort((a, b) => a.due.localeCompare(b.due));
@@ -1212,7 +1247,7 @@ function openLine(preset) {
   }
   if (o.recipient === "committee" && !preset?.format) o.format = "list";
   const recent = S.contacts.slice(0, 8);
-  openSheet(`<h3>ร่าง LINE</h3><p class="sub">${esc(p.name)} · ในนามพัตเตอร์</p>
+  openSheet(`<h3>ร่าง LINE</h3><p class="sub">${esc(p.name || "งานทั้งหมด")} · ในนามพัตเตอร์</p>
     <div><span class="lab">ส่งถึง</span><div class="chips" id="lnRec">${RECIPIENTS.map(([k, l]) => `<button class="chip" data-r="${k}">${l}</button>`).join("")}</div></div>
     ${recent.length ? `<div><span class="lab">ล่าสุด</span><div class="chips" id="lnRecent">${recent.map((c, i) => `<button class="chip mini" data-c="${i}">${esc(callName(c))}</button>`).join("")}</div></div>` : ""}
     <div><label class="lab" for="lnName" id="lnNameLab">ชื่อที่เรียก</label><input type="text" id="lnName" value="${esc(o.name)}"></div>
@@ -1519,7 +1554,7 @@ function applyActions(acts) {
     const type = a?.type;
     const t = a?.id && !/,/.test(a.id) ? S.tasks.find((x) => x.id === a.id) : null;
     if (type === "add") {
-      const p = pickProject(a.project) || (S.projects.length === 1 ? S.projects[0] : null);
+      const p = pickProject(a.project) || projOf(inboxId());
       if (!p || !String(a.title || "").trim()) { out.push({ kind: "miss", label: "ยังไม่รู้ว่าจะเพิ่มในโครงการไหน" }); continue; }
       const n = newTask({ projectId: p.id, title: String(a.title).trim().slice(0, 200), status: ST[a.status] ? a.status : "follow", owner: String(a.owner || "").slice(0, 60),
         due: isYmd(a.due) ? a.due : "", time: isHm(a.time) ? a.time : "", detail: String(a.detail || "").slice(0, 800) }, String(a.update || "").trim());
@@ -1599,6 +1634,13 @@ function parseWhen(text) {
   const t = text.match(/(\d{1,2})[.:](\d{2})\s*(?:น\.?)?/);
   if (t && +t[1] < 24) r.time = `${pad(+t[1])}:${t[2]}`;
   return r;
+}
+/** The task title without the date/time words that were read into due and time. */
+function cleanTitle(text) {
+  return String(text)
+    .replace(/\s*(?:ภายใน|ก่อน|วัน)?\s*(?:วันนี้|พรุ่งนี้|มะรืน(?:นี้)?|(?:วัน)?(?:อาทิตย์|จันทร์|อังคาร|พุธ|พฤหัส(?:บดี)?|ศุกร์|เสาร์)(?:นี้|หน้า)?)/g, " ")
+    .replace(/\s*(?:เวลา|ตอน)?\s*\d{1,2}[.:]\d{2}\s*(?:น\.?)?/g, " ")
+    .replace(/\s*(?:นะ|ครับ|ค่ะ)\s*$/, "").replace(/\s{2,}/g, " ").trim();
 }
 function personIn(text) {
   const m = text.match(/(พี่|คุณ)\s?([ก-๙A-Za-z]{2,}?)(?=\s|ครับ|ค่ะ|ยืนยัน|ตอบ|ส่ง|เรื่อง|ว่า|ให้|ช่วย|แล้ว|ดูแล|รับ|ทำ|เป็น|จะ|ขอ|$)/);
@@ -1686,11 +1728,10 @@ function localHelp(text) {
   if (status && hits.length === 1) return { reply: `อัปเดตแล้วครับ`, actions: [{ ...blank, type: "update", id: hits[0].id, status }] };
   if (status && hits.length > 1) return { reply: `เจอหลายงานที่ตรงกันครับ บอกชื่องานให้ชัดขึ้นหน่อย\n` + hits.slice(0, 5).map((t) => "• " + t.title).join("\n"), actions: [] };
   const who = personIn(text), when = parseWhen(text);
-  const title = text.replace(/^\s*(เพิ่มงาน|จดไว้|จด|งาน)\s*[:：]?\s*/, "")
-    .replace(/\s*(ภายใน|ก่อน)?\s*(วันนี้|พรุ่งนี้|มะรืน(นี้)?)\s*(นะ|ครับ)?\s*$/, "").trim().slice(0, 200);
+  const title = cleanTitle(text.replace(/^\s*(เพิ่มงาน|จดไว้|จด|งาน)\s*[:：]?\s*/, "")).slice(0, 200);
   if (title.length < 3) return { reply: "ยังไม่เข้าใจครับ ลองพิมพ์ชื่องาน หรือถามว่า \"มีอะไรค้างบ้าง\"", actions: [] };
   const draft = { title, status: /ด่วน/.test(text) ? "urgent" : /แจ้ง(ให้)?ทราบ|เสนอ|มติ/.test(text) ? "info" : "follow", owner: who?.full || "", due: when.due || "", time: when.time || "" };
-  const p = pid || (S.projects.length === 1 ? S.projects[0].id : "");
+  const p = pid || inboxId();
   if (!p) {
     const guess = guessProjectName(title);
     pendingAdd = { ...draft, guess: guess && !findProject(guess) ? guess : "" };
@@ -1703,15 +1744,22 @@ function localHelp(text) {
 }
 
 /* ---------- events ---------- */
-$("navHome").onclick = () => show("home");
+$("navHome").onclick = () => { curP = ""; show("project"); };
 $("openSettings").onclick = () => show("settings");
 $("navHelp").onclick = () => openHelp();
-$("backHome").onclick = () => show("home");
-$("addProject").onclick = () => editProject();
-$("editProject").onclick = () => editProject(curP);
-$("fab").onclick = () => editTask(null, view === "project" ? curP : null);
-$("projectList").onclick = (e) => { const b = e.target.closest("[data-p]"); if (b) { curP = b.dataset.p; filter = "open"; show("project"); } };
-$("dueList").onclick = (e) => { const b = e.target.closest("[data-t]"); if (!b) return; const t = S.tasks.find((x) => x.id === b.dataset.t); if (t) { curP = t.projectId; show("project"); editTask(t.id); } };
+$("fab").onclick = () => editTask(null, view === "project" ? curP || inboxId() : inboxId());
+$("pChips").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.padd !== undefined) return editProject();
+  if (b.dataset.pedit) return editProject(b.dataset.pedit);
+  curP = b.dataset.pc || ""; filter = "open"; render();
+};
+$("qadd").onsubmit = (e) => { e.preventDefault(); quickAdd(); };
+$("qUrgent").onclick = () => { const b = $("qUrgent"); b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); };
+$("qText").oninput = () => {
+  const v = $("qText").value, w = parseWhen(v), who = personIn(v);
+  $("qHint").textContent = [w.due && thDate(w.due), w.time && thTime(w.time), who?.full].filter(Boolean).join(" · ");
+};
 $("pMode").onclick = (e) => { const b = e.target.closest("[data-m]"); if (b) { pmode = b.dataset.m; store.set("pd-pmode", pmode); renderProject(); } };
 $("tlEvents").checked = tlEvents;
 $("tlEvents").onchange = () => { tlEvents = $("tlEvents").checked; store.set("pd-tlev", tlEvents); renderProject(); };
